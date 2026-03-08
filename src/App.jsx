@@ -31,7 +31,7 @@ export default function InteractivePaper() {
   return (
     <div
       className="w-full min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-cyan-900 selection:text-cyan-100 bg-cover bg-center bg-fixed"
-      style={{ backgroundImage: `linear-gradient(to bottom, rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.85)), url('/bg.png')` }}
+      style={{ backgroundImage: `linear-gradient(to bottom, rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.85)), url('${import.meta.env.BASE_URL}bg.png')` }}
     >
       {/* Header */}
       <header className="border-b border-cyan-900/30 bg-slate-950/50 sticky top-0 z-50 backdrop-blur-xl supports-[backdrop-filter]:bg-slate-950/40">
