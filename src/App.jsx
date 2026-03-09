@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
+
+const getCurrentTime = () => Date.now();
 import {
   Brain,
   Cpu,
@@ -101,10 +103,14 @@ function TabParadigm() {
     let interval;
     if (isAgentRunning && agentProgress < 100) {
       interval = setInterval(() => {
-        setAgentProgress(p => Math.min(p + 2, 100));
+        setAgentProgress(p => {
+          const next = Math.min(p + 2, 100);
+          if (next >= 100) {
+            setIsAgentRunning(false);
+          }
+          return next;
+        });
       }, 50);
-    } else if (agentProgress >= 100) {
-      setIsAgentRunning(false);
     }
     return () => clearInterval(interval);
   }, [isAgentRunning, agentProgress]);
@@ -228,7 +234,7 @@ function TabVerification() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [score, setScore] = useState({ verified: 0, overloaded: 0, blind: 0 });
   const [crisisLevel, setCrisisLevel] = useState(0);
-  const [lastActionTime, setLastActionTime] = useState(Date.now());
+  const [lastActionTime, setLastActionTime] = useState(() => getCurrentTime());
   const [warningMessage, setWarningMessage] = useState("");
 
   // Simulation loop
@@ -246,7 +252,7 @@ function TabVerification() {
 
           const template = TASK_TYPES[Math.floor(Math.random() * TASK_TYPES.length)];
           return [{
-            id: Date.now() + Math.random(),
+            id: getCurrentTime() + Math.random(),
             template,
             confidence: Math.floor(Math.random() * 10 + 90) // 90-99%
           }, ...prev];
@@ -257,7 +263,7 @@ function TabVerification() {
   }, [isSimulating, score.verified]);
 
   const handleVerify = (id, approved) => {
-    const now = Date.now();
+    const now = getCurrentTime();
     const timeToDecide = now - lastActionTime;
 
     // Blind Assent Check (Less than 800ms between clicks is mechanically just spamming)
@@ -280,7 +286,7 @@ function TabVerification() {
     setScore({ verified: 0, overloaded: 0, blind: 0 });
     setCrisisLevel(0);
     setIsSimulating(true);
-    setLastActionTime(Date.now());
+    setLastActionTime(getCurrentTime());
   };
 
   const stopSimulation = () => {
@@ -592,7 +598,7 @@ function TabResilience() {
           {/* Chart/Gauge Side */}
           <div className="w-full md:w-1/2 space-y-6">
             <div>
-              <h3 className="text-xl font-medium text-white mb-1">Human Epistemic Calibration ($E_c$)</h3>
+              <h3 className="text-xl font-medium text-white mb-1">Human Epistemic Calibration (E_c)</h3>
               <p className="text-sm text-slate-400 mb-4">Degrades naturally without operational friction.</p>
 
               {/* Equation Display */}
